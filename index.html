@@ -3,97 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Animasi Struktur Data</title>
+<title>Belajar Struktur Data</title>
 <style>
 :root{font-family:system-ui,Arial,sans-serif;color:#172033;background:#f4f7fb}
-*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:1050px;margin:auto}
-header{text-align:center;margin:10px 0 24px}h1{margin-bottom:6px}.muted{color:#64748b}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0}
-button{border:0;border-radius:10px;padding:10px 15px;background:#e2e8f0;color:#172033;font-weight:650;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;padding:22px}.wrap{max-width:1120px;margin:auto}
+header{text-align:center;margin:10px 0 22px}h1{margin:0 0 6px}h2{margin:0 0 8px}h3{margin:0 0 7px}
+.muted{color:#64748b}.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0}
+button,select{border:0;border-radius:10px;padding:10px 14px;background:#e2e8f0;color:#172033;font-weight:650;cursor:pointer}
 button.active,button.primary{background:#2457d6;color:white}button:disabled{opacity:.4;cursor:not-allowed}
-.panel{background:white;border-radius:18px;padding:22px;box-shadow:0 8px 28px #0f172a12}
-h2{margin:0 0 8px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
-.stage{min-height:230px;border:1px dashed #cbd5e1;border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;overflow:auto}
+.panel{background:white;border-radius:18px;padding:22px;box-shadow:0 8px 28px #0f172a12;margin-bottom:18px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.stage{min-height:210px;border:1px dashed #cbd5e1;border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;overflow:auto}
 .node{min-width:62px;min-height:58px;padding:12px;border-radius:12px;background:#dbeafe;border:2px solid #60a5fa;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative;transition:background .25s,border-color .25s,transform .25s}
-.node.hot{background:#fef3c7;border-color:#f59e0b;transform:scale(1.12);box-shadow:0 0 0 5px #f59e0b30}
-.node.done{background:#dcfce7;border-color:#22c55e}
+.node.hot{background:#fef3c7;border-color:#f59e0b;transform:scale(1.1)}.node.done{background:#dcfce7;border-color:#22c55e}
 .node small{display:block;font-size:10px;font-weight:500;color:#475569}
-.stack{flex-direction:column-reverse;min-height:230px}.queue{justify-content:flex-start}
+.stack{flex-direction:column-reverse;min-height:210px}.queue{justify-content:flex-start}
 .tree{display:flex;flex-direction:column;gap:18px;width:100%;align-items:center}.treelevel{display:flex;justify-content:center;gap:30px;flex-wrap:wrap}
-.graph{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}
-.note{background:#eff6ff;padding:12px 14px;border-radius:10px;margin-top:16px;line-height:1.5}
-input{width:110px;padding:10px;border:1px solid #cbd5e1;border-radius:9px}
+.graph{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.note,.why{background:#eff6ff;padding:13px 15px;border-radius:10px;margin-top:14px;line-height:1.55}
+.why{background:#f0fdf4}.description{line-height:1.6}
+input{width:120px;padding:10px;border:1px solid #cbd5e1;border-radius:9px}
+.hidden{display:none!important}.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px;margin-top:14px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e2e8f0;vertical-align:top;line-height:1.45}
+th{background:#f1f5f9}.op-select{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.op-card{border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin-top:10px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:700}
 footer{text-align:center;margin:22px;color:#64748b;font-size:13px}
+@media(max-width:600px){body{padding:12px}.panel{padding:16px}.tabs button{padding:9px 11px}.stage{padding:14px}}
 </style>
 </head>
 <body><main class="wrap">
-<header><h1>Animasi Struktur Data</h1><div class="muted">Belajar Array, Linked List, Stack, Queue, Tree, dan Graph secara sederhana</div></header>
-<nav class="tabs" id="tabs"></nav>
-<section class="panel"><h2 id="name"></h2><p class="muted" id="desc"></p>
-<div class="controls"><input id="value" maxlength="6" placeholder="Nilai" value="6"><button class="primary" id="add">Tambah</button><button id="remove">Hapus</button><button id="play">▶ Animasi</button><button id="reset">Reset</button></div>
-<div class="stage" id="stage" aria-live="polite"></div><div class="note" id="note"></div></section>
+<header><h1>Belajar Struktur Data</h1><div class="muted">Kenali Array, Linked List, Stack, Queue, Tree, dan Graph melalui penjelasan dan animasi sederhana.</div></header>
+<nav class="tabs" id="tabs" aria-label="Menu struktur data"></nav>
+<section class="panel" id="structurePanel">
+<h2 id="name"></h2><p class="muted description" id="desc"></p>
+<div class="why"><strong>Mengapa struktur ini diperlukan?</strong><div id="why"></div></div>
+<div class="controls"><input id="value" maxlength="8" placeholder="Nilai" value="6" aria-label="Nilai data"><button class="primary" id="add">Tambah</button><button id="remove">Hapus</button><button id="play">▶ Animasi</button><button id="reset">Reset</button></div>
+<div class="stage" id="stage" aria-live="polite"></div><div class="note" id="note"></div>
+</section>
+<section class="panel hidden" id="comparePanel">
+<h2>Komparasi Operasi Struktur Data</h2>
+<p class="muted description">Bandingkan cara kerja Add, Delete, Insert, dan Search pada enam struktur data. Pilih operasi untuk melihat fokus dan karakteristiknya.</p>
+<div class="op-select"><label for="operation"><strong>Pilih operasi:</strong></label>
+<select id="operation"><option value="add">ADD — menambahkan data</option><option value="delete">DELETE — menghapus data</option><option value="insert">INSERT — menyisipkan data</option><option value="search">SEARCH — mencari data</option></select></div>
+<div id="operationIntro" class="note"></div>
+<div class="table-wrap"><table><thead><tr><th>Struktur Data</th><th>Perkiraan waktu</th><th>Bagaimana operasinya?</th></tr></thead><tbody id="comparisonRows"></tbody></table></div>
+<div class="note"><strong>Arti notasi waktu:</strong> O(1) berarti waktu relatif tetap; O(n) berarti pekerjaan bertambah seiring jumlah data; O(log n) biasanya lebih efisien untuk data terurut/berbentuk pohon seimbang; O(V+E) mempertimbangkan jumlah simpul (V) dan hubungan (E).</div>
+<div class="note"><strong>Catatan penting:</strong> Angka kompleksitas adalah gambaran umum, bukan waktu detik yang pasti. Hasil dapat berubah tergantung implementasi dan posisi data. Untuk Tree, O(log n) berlaku pada Binary Search Tree yang seimbang; Tree biasa tidak otomatis memiliki kecepatan tersebut. Untuk Graph, contoh mengasumsikan adjacency list.</div>
+</section>
 <footer>Demo interaktif untuk pembelajaran dasar struktur data.</footer>
 </main>
 <script>
 const structures=[
- {id:'array',name:'Array',desc:'Data disimpan berurutan dalam kumpulan kotak. Setiap elemen memiliki indeks.',note:'Array: elemen diperiksa satu per satu berdasarkan indeks.',data:['4','8','12','16','20']},
- {id:'list',name:'Linked List',desc:'Setiap node menyimpan nilai dan tautan ke node berikutnya.',note:'Linked List: mulai dari head, lalu ikuti tautan ke node berikutnya.',data:['4','8','12','16']},
- {id:'stack',name:'Stack',desc:'Menggunakan prinsip LIFO (Last In, First Out): yang terakhir masuk, pertama keluar.',note:'Stack: elemen paling atas (terakhir masuk) diakses lebih dahulu.',data:['4','8','12']},
- {id:'queue',name:'Queue',desc:'Menggunakan prinsip FIFO (First In, First Out): yang pertama masuk, pertama keluar.',note:'Queue: antrean diproses dari bagian depan ke bagian belakang.',data:['4','8','12']},
- {id:'tree',name:'Tree',desc:'Data tersusun bertingkat dari root (akar), parent, dan child.',note:'Tree: penelusuran dimulai dari root, lalu level demi level ke anaknya.',data:['A','B','C','D','E','F','G']},
- {id:'graph',name:'Graph',desc:'Terdiri dari vertex (simpul) dan edge (hubungan). Simpul dapat saling terhubung.',note:'Graph: contoh penelusuran mengunjungi simpul satu per satu mengikuti hubungan.',data:['A','B','C','D']}
+ {id:'array',name:'Array',desc:'Array menyimpan beberapa data dalam satu kumpulan yang tersusun berurutan. Setiap elemen memiliki nomor posisi yang disebut indeks, biasanya dimulai dari 0.',why:'Array cocok saat kita perlu menyimpan banyak data sejenis dan sering mengambil data berdasarkan posisi. Contoh: daftar harga barang atau nilai mahasiswa.',note:'Array: setiap kotak memiliki indeks. Akses berdasarkan indeks dapat dilakukan secara langsung.',data:['4','8','12','16','20']},
+ {id:'list',name:'Linked List',desc:'Linked List tersusun dari node. Setiap node menyimpan nilai dan alamat/tautan menuju node berikutnya, sehingga elemen tidak harus bersebelahan di memori.',why:'Linked List berguna ketika data sering ditambah atau dihapus di bagian tertentu. Kita cukup mengubah tautan node, tanpa harus menggeser semua elemen seperti pada array.',note:'Linked List: mulai dari HEAD, lalu ikuti tautan menuju node berikutnya.',data:['4','8','12','16']},
+ {id:'stack',name:'Stack',desc:'Stack menggunakan prinsip LIFO (Last In, First Out): data yang terakhir dimasukkan akan menjadi data pertama yang dikeluarkan. Penambahan disebut push dan penghapusan disebut pop.',why:'Stack diperlukan untuk proses yang harus membatalkan atau mengambil tindakan terakhir terlebih dahulu. Contoh: tombol Undo, riwayat pemanggilan fungsi, dan tumpukan piring.',note:'Stack: elemen paling atas (TOP) adalah elemen terakhir yang masuk dan pertama keluar.',data:['4','8','12']},
+ {id:'queue',name:'Queue',desc:'Queue menggunakan prinsip FIFO (First In, First Out): data yang masuk lebih dulu akan diproses lebih dulu. Data ditambahkan di REAR dan dikeluarkan dari FRONT.',why:'Queue diperlukan untuk mengatur proses berdasarkan urutan kedatangan agar tidak saling mendahului. Contoh: antrean pelanggan, antrean cetak dokumen, dan antrean pekerjaan.',note:'Queue: data keluar dari FRONT dan data baru masuk dari REAR.',data:['4','8','12']},
+ {id:'tree',name:'Tree',desc:'Tree menyusun data secara bertingkat seperti bagan keluarga. Ada ROOT (akar), parent (induk), child (anak), dan leaf (simpul tanpa anak).',why:'Tree diperlukan untuk menggambarkan hubungan bertingkat atau hierarki. Contoh: struktur folder komputer, bagan organisasi, kategori produk, dan menu aplikasi.',note:'Tree: penelusuran dapat dimulai dari ROOT lalu turun ke anak-anaknya.',data:['A','B','C','D','E','F','G']},
+ {id:'graph',name:'Graph',desc:'Graph terdiri dari vertex (simpul) dan edge (sisi/hubungan). Satu simpul dapat terhubung dengan beberapa simpul lain, dan hubungannya tidak harus berbentuk urutan atau hierarki.',why:'Graph diperlukan untuk memodelkan hubungan yang saling terhubung dan kompleks. Contoh: rute jalan, jaringan komputer, relasi pertemanan, dan jalur distribusi.',note:'Graph: penelusuran mengunjungi simpul dengan mengikuti hubungan antar simpul.',data:['A','B','C','D']}
 ];
+const comparison={
+ add:{intro:'ADD berarti menambahkan data pada tempat alami struktur tersebut. Contohnya: menambah elemen array, push pada stack, atau enqueue pada queue.',rows:[
+ ['Array','O(1)*','Tambah di bagian akhir. Pada array dinamis, penambahan akhir biasanya O(1) amortized; jika kapasitas penuh, perlu alokasi/penyalinan.'],
+ ['Linked List','O(1) di head**','Buat node baru lalu hubungkan ke awal. Menambah di akhir bisa O(1) jika menyimpan pointer tail; jika tidak, perlu menelusuri list.'],
+ ['Stack','O(1)','Push menambahkan data ke bagian TOP. Data hanya ditambahkan dari satu ujung.'],
+ ['Queue','O(1)','Enqueue menambahkan data ke bagian REAR/belakang antrean.'],
+ ['Tree','O(log n) rata-rata***','Pada Binary Search Tree (BST), data ditempatkan sesuai aturan nilai lebih kecil di kiri dan lebih besar di kanan. Tree umum bergantung aturan penyusunannya.'],
+ ['Graph','O(1)****','Dapat menambahkan vertex (simpul) atau edge (hubungan). Pada adjacency list, menambah satu edge umumnya O(1).']]},
+ delete:{intro:'DELETE berarti menghapus data yang sudah ada. Lokasi data dan aturan struktur menentukan langkah yang harus dilakukan.',rows:[
+ ['Array','O(n)','Hapus elemen lalu geser elemen setelahnya agar susunan dan indeks tetap rapat.'],
+ ['Linked List','O(n) untuk mencari; O(1) untuk melepas node yang sudah ditemukan**','Ubah tautan node sebelumnya agar melewati node yang dihapus.'],
+ ['Stack','O(1)','Pop menghapus elemen paling atas (TOP). Tidak menghapus elemen sembarang secara langsung.'],
+ ['Queue','O(1)','Dequeue menghapus elemen paling depan (FRONT), sesuai urutan antrean.'],
+ ['Tree','O(log n) rata-rata***','Pada BST, hapus node sambil menjaga aturan nilai di kiri dan kanan. Tree biasa memiliki aturan penghapusan yang bergantung bentuknya.'],
+ ['Graph','O(V+E) untuk hapus vertex****','Menghapus simpul juga perlu menghapus hubungan yang terhubung dengannya. Menghapus satu edge saja biasanya lebih ringan.']]},
+ insert:{intro:'INSERT berarti menyisipkan data pada posisi atau hubungan tertentu, bukan sekadar menambahkan di ujung. Pada beberapa struktur, posisi bebas tidak tersedia secara langsung.',rows:[
+ ['Array','O(n)','Sisipkan pada indeks tertentu; elemen setelah posisi itu perlu digeser.'],
+ ['Linked List','O(1) setelah node diketahui**','Buat node baru dan ubah tautan agar node masuk di antara dua node. Mencari posisi lebih dulu membutuhkan O(n).'],
+ ['Stack','Tidak didukung langsung','Stack hanya mengizinkan penambahan di TOP. Untuk menyisipkan di tengah, elemen lain harus dipindahkan sementara.'],
+ ['Queue','Tidak didukung langsung','Queue biasa menambahkan di REAR. Menyisipkan di tengah akan mengubah aturan antrean FIFO.'],
+ ['Tree','O(log n) rata-rata***','Pada BST, tempat penyisipan ditentukan oleh perbandingan nilai dan aturan kiri/kanan.'],
+ ['Graph','O(1)****','Insert dapat berarti menambah vertex atau edge. Edge menghubungkan dua vertex yang sudah ada.']]},
+ search:{intro:'SEARCH berarti mencari apakah suatu nilai ada, lalu menemukan posisi atau simpul tempat nilai tersebut disimpan.',rows:[
+ ['Array','O(n); O(log n) jika terurut','Cari satu per satu jika data belum terurut. Jika sudah terurut, pencarian binary search dapat lebih cepat.'],
+ ['Linked List','O(n)','Mulai dari HEAD dan periksa node satu per satu sampai nilai ditemukan atau list habis.'],
+ ['Stack','O(n)','Perlu memeriksa elemen satu per satu; akses langsung hanya tersedia pada TOP.'],
+ ['Queue','O(n)','Perlu memeriksa elemen satu per satu; operasi normal hanya mengambil dari FRONT.'],
+ ['Tree','O(n) umum; O(log n) rata-rata pada BST seimbang***','Tree umum perlu ditelusuri. BST memanfaatkan aturan nilai kiri dan kanan untuk mempercepat pencarian.'],
+ ['Graph','O(V+E)****','Gunakan penelusuran seperti BFS atau DFS untuk mengunjungi simpul dan mencari nilai.']]}
+};
 let current=0,data=[],isPlaying=false,runId=0;
 const $=id=>document.getElementById(id);
-function select(i){if(isPlaying)return;current=i;data=[...structures[i].data];renderTabs();render()}
-function renderTabs(){$('tabs').innerHTML=structures.map((s,i)=>'<button class="'+(i===current?'active':'')+'" data-i="'+i+'" '+(isPlaying?'disabled':'')+'>'+s.name+'</button>').join('');document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i))}
-function node(v,hot=false,sub=''){return '<div class="node '+(hot?'hot':'')+'">'+v+(sub?'<small>'+sub+'</small>':'')+'</div>'}
+function select(i){if(isPlaying)return;current=i;data=[...structures[i].data];$('structurePanel').classList.remove('hidden');$('comparePanel').classList.add('hidden');renderTabs();render()}
+function showComparison(){if(isPlaying)return;$('structurePanel').classList.add('hidden');$('comparePanel').classList.remove('hidden');renderTabs();renderComparison()}
+function renderTabs(){$('tabs').innerHTML=structures.map((s,i)=>'<button class="'+(i===current&&!$('comparePanel').classList.contains('hidden')?'':'')+'" data-i="'+i+'">'+s.name+'</button>').join('')+'<button class="'+(!$('comparePanel').classList.contains('hidden')?'active':'')+'" id="compareTab">Komparasi</button>';document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));$('compareTab').onclick=showComparison}
+function node(v,sub=''){return '<div class="node">'+v+(sub?'<small>'+sub+'</small>':'')+'</div>'}
 function render(){
- const s=structures[current];$('name').textContent=s.name;$('desc').textContent=s.desc;$('note').textContent=s.note;
+ const s=structures[current];$('name').textContent=s.name;$('desc').textContent=s.desc;$('why').textContent=s.why;$('note').textContent=s.note;
  const id=s.id;let out='';
- if(id==='array')out=data.map((v,i)=>node(v,false,'indeks '+i)).join('');
- if(id==='list')out=data.map((v,i)=>node(v+(i<data.length-1?' →':' → NULL'),false,i===0?'HEAD':'')).join('');
- if(id==='stack')out=data.map((v,i)=>node(v,false,i===data.length-1?'TOP':'')).join('');
- if(id==='queue')out='<div class="queue">'+data.map((v,i)=>node(v,false,i===0?'FRONT':i===data.length-1?'REAR':'')).join('')+'</div><div style="width:100%;text-align:center;color:#64748b">DEPAN (keluar) ← antrean ← BELAKANG (masuk)</div>';
- if(id==='tree')out='<div class="tree"><div class="treelevel">'+node(data[0]||'∅',false,'ROOT')+'</div><div class="treelevel">'+data.slice(1,3).map(v=>node(v)).join('')+'</div><div class="treelevel">'+data.slice(3,7).map(v=>node(v)).join('')+'</div></div>';
- if(id==='graph')out='<div class="graph">'+data.map(v=>node(v)).join('<span style="font-size:22px;color:#64748b">↔</span>')+'</div><div style="width:100%;text-align:center;color:#64748b">Contoh hubungan antar simpul</div>';
+ if(id==='array')out=data.map((v,i)=>node(v,'indeks '+i)).join('');
+ if(id==='list')out=data.map((v,i)=>node(v+(i<data.length-1?' →':' → NULL'),i===0?'HEAD':'')).join('');
+ if(id==='stack')out=data.map((v,i)=>node(v,i===data.length-1?'TOP':'')).join('');
+ if(id==='queue')out='<div class="queue">'+data.map((v,i)=>node(v,i===0?'FRONT':i===data.length-1?'REAR':'')).join('')+'</div><div style="width:100%;text-align:center;color:#64748b">DEPAN (keluar) ← antrean ← BELAKANG (masuk)</div>';
+ if(id==='tree')out='<div class="tree"><div class="treelevel">'+node(data[0]||'∅','ROOT')+'</div><div class="treelevel">'+data.slice(1,3).map(v=>node(v)).join('')+'</div><div class="treelevel">'+data.slice(3,7).map(v=>node(v)).join('')+'</div></div>';
+ if(id==='graph')out='<div class="graph">'+data.map(v=>node(v)).join('<span style="font-size:22px;color:#64748b">↔</span>')+'</div><div style="width:100%;text-align:center;color:#64748b">Ilustrasi sederhana hubungan antar simpul</div>';
  $('stage').className='stage '+(id==='stack'?'stack':'');$('stage').innerHTML=out||'<span class="muted">Belum ada data</span>';
  $('remove').disabled=!data.length||isPlaying;$('add').disabled=isPlaying;$('reset').disabled=isPlaying;$('play').disabled=!data.length||isPlaying;
 }
+function renderComparison(){const op=$('operation').value;const item=comparison[op];$('operationIntro').textContent=item.intro;$('comparisonRows').innerHTML=item.rows.map(r=>'<tr><th>'+r[0]+'</th><td><span class="tag">'+r[1]+'</span></td><td>'+r[2]+'</td></tr>').join('')}
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function playAnimation(){
- if(isPlaying||!data.length)return;
- isPlaying=true;const thisRun=++runId;renderTabs();render();
- const id=structures[current].id;
- let nodes=[...$('stage').querySelectorAll('.node')];
- // Stack ditampilkan terbalik secara visual; TOP adalah elemen terakhir dalam data.
- if(id==='stack')nodes.reverse();
- const explanations={
-  array:'Array: indeks disorot berurutan dari 0 hingga elemen terakhir.',
-  list:'Linked List: penelusuran berjalan dari HEAD mengikuti setiap tautan.',
-  stack:'Stack: penelusuran dimulai dari TOP, yaitu elemen yang terakhir masuk.',
-  queue:'Queue: penelusuran dimulai dari FRONT, yaitu elemen yang pertama masuk.',
-  tree:'Tree: penelusuran dilakukan dari ROOT, kemudian ke anak-anak per level.',
-  graph:'Graph: contoh penelusuran mengunjungi setiap simpul secara berurutan.'
- };
+ if(isPlaying||!data.length)return;isPlaying=true;const thisRun=++runId;renderTabs();render();
+ const id=structures[current].id;let nodes=[...$('stage').querySelectorAll('.node')];if(id==='stack')nodes.reverse();
+ const explanations={array:'Array: indeks disorot berurutan.',list:'Linked List: penelusuran mengikuti tautan dari HEAD.',stack:'Stack: penelusuran dimulai dari TOP.',queue:'Queue: penelusuran dimulai dari FRONT.',tree:'Tree: penelusuran dimulai dari ROOT.',graph:'Graph: penelusuran mengunjungi simpul.'};
  $('note').textContent=explanations[id];
- for(let i=0;i<nodes.length;i++){
-  if(thisRun!==runId)break;
-  nodes[i].classList.add('hot');
-  $('note').textContent=explanations[id]+' Sedang mengunjungi: '+(nodes[i].childNodes[0]?.textContent||'simpul')+'.';
-  await wait(650);
-  nodes[i].classList.remove('hot');nodes[i].classList.add('done');
-  await wait(180);
- }
- await wait(350);
- if(thisRun===runId){
-  isPlaying=false;renderTabs();render();
-  $('note').textContent=explanations[id]+' Selesai! Semua elemen telah dikunjungi.';
- }
+ for(let i=0;i<nodes.length;i++){if(thisRun!==runId)break;nodes[i].classList.add('hot');$('note').textContent=explanations[id]+' Sedang mengunjungi: '+(nodes[i].childNodes[0]?.textContent||'simpul')+'.';await wait(550);nodes[i].classList.remove('hot');nodes[i].classList.add('done');await wait(160)}
+ if(thisRun===runId){isPlaying=false;renderTabs();render();$('note').textContent=explanations[id]+' Selesai! Semua elemen telah dikunjungi.'}
 }
 $('add').onclick=()=>{const v=$('value').value.trim();if(!v)return;if(data.length>=12)return alert('Maksimal 12 data untuk demo.');data.push(v);render()};
 $('remove').onclick=()=>{if(!data.length)return;const id=structures[current].id;if(id==='queue')data.shift();else if(id==='stack')data.pop();else data.pop();render()};
 $('reset').onclick=()=>{data=[...structures[current].data];render()};
-$('play').onclick=playAnimation;
-select(0);
+$('play').onclick=playAnimation;$('operation').onchange=renderComparison;
+select(0);renderComparison();
 </script></body></html>
