@@ -190,6 +190,7 @@ footer{color:#907b64}
   </svg>
  </div>
  <div id="timeLegend" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"></div>
+ <div class="op-card" id="timeRanking" aria-live="polite" style="margin-top:14px"></div>
  <div id="timeCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-top:14px"></div>
  <div class="note" id="timeExplanation">Pilih operasi lalu tekan Putar animasi untuk melihat garis bergerak seiring bertambahnya jumlah data.</div>
  <p class="muted" style="font-size:12px;margin:10px 0 0">Catatan: grafik ini merupakan simulasi estimasi berdasarkan kompleksitas algoritma (Big-O), bukan hasil pengukuran milidetik dari komputer. Bentuk kurva disederhanakan agar perbedaan pertumbuhan mudah dipahami. Kinerja nyata dipengaruhi implementasi dan perangkat.</p>
@@ -353,7 +354,13 @@ function drawTime(frame){
  $('timeStatus').textContent='Jumlah data: '+n.toLocaleString('id-ID');
  $('timeLegend').innerHTML=timeStructures.map((name,i)=>'<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#705c47"><span style="width:12px;height:12px;border-radius:50%;background:'+timeColors[i]+'"></span>'+name+'</span>').join('');
  const labelsOp={search:'pencarian',add:'penambahan',delete:'penghapusan',insert:'penyisipan'};
- $('timeExplanation').textContent='Pada '+n.toLocaleString('id-ID')+' data, berikut perbandingan enam struktur untuk operasi '+labelsOp[op]+'. Grafik utama memakai skala yang sama; kartu di bawah menampilkan kurva masing-masing agar garis yang bertumpuk tetap dapat dibandingkan.';
+ const ranked=timeStructures.map((name,i)=>({name,value:timeModel(op,n,i),complexity:timeComplexity(op,i)})).filter(x=>x.value!==null).sort((a,b)=>a.value-b.value);
+ const best=ranked[0], worst=ranked[ranked.length-1];
+ const fastest=ranked.filter(x=>x.value===best.value).map(x=>x.name);
+ const slowest=ranked.filter(x=>x.value===worst.value).map(x=>x.name);
+ const fmt=x=>x.value.toLocaleString('id-ID')+' unit kerja';
+ $('timeRanking').innerHTML='<strong>Hasil komparasi pada '+n.toLocaleString('id-ID')+' data</strong><p style="margin:8px 0 4px"><span class="tag">Paling cepat</span> <strong>'+fastest.join(', ')+'</strong> — '+fmt(best)+'.</p><p style="margin:4px 0"><span class="tag">Paling lambat</span> <strong>'+slowest.join(', ')+'</strong> — '+fmt(worst)+'.</p><p style="margin:8px 0 0;font-size:13px">Peringkat ini dihitung dari model ilustrasi pada grafik untuk operasi yang dipilih. Jika beberapa struktur memiliki nilai sama, berarti model menganggap jumlah pekerjaannya setara pada tahap ini.</p>';
+ $('timeExplanation').textContent='Pada '+n.toLocaleString('id-ID')+' data, grafik membandingkan perkiraan pekerjaan untuk operasi '+labelsOp[op]+'. Garis/kartu dengan nilai lebih rendah berarti lebih efisien pada model ini. Grafik utama memakai skala yang sama; kartu di bawah memperlihatkan kurva setiap struktur secara terpisah.';
  $('timeCards').innerHTML=timeStructures.map((name,i)=>{
   const value=timeModel(op,n,i), complexity=timeComplexity(op,i);
   const unavailable=value===null;
