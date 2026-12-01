@@ -14,8 +14,9 @@ button.active,button.primary{background:#2457d6;color:white}button:disabled{opac
 .panel{background:white;border-radius:18px;padding:22px;box-shadow:0 8px 28px #0f172a12}
 h2{margin:0 0 8px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .stage{min-height:230px;border:1px dashed #cbd5e1;border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;overflow:auto}
-.node{min-width:62px;min-height:58px;padding:12px;border-radius:12px;background:#dbeafe;border:2px solid #60a5fa;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative;transition:.25s}
-.node.hot{background:#fef3c7;border-color:#f59e0b;transform:scale(1.08)}
+.node{min-width:62px;min-height:58px;padding:12px;border-radius:12px;background:#dbeafe;border:2px solid #60a5fa;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative;transition:background .25s,border-color .25s,transform .25s}
+.node.hot{background:#fef3c7;border-color:#f59e0b;transform:scale(1.12);box-shadow:0 0 0 5px #f59e0b30}
+.node.done{background:#dcfce7;border-color:#22c55e}
 .node small{display:block;font-size:10px;font-weight:500;color:#475569}
 .stack{flex-direction:column-reverse;min-height:230px}.queue{justify-content:flex-start}
 .tree{display:flex;flex-direction:column;gap:18px;width:100%;align-items:center}.treelevel{display:flex;justify-content:center;gap:30px;flex-wrap:wrap}
@@ -35,33 +36,64 @@ footer{text-align:center;margin:22px;color:#64748b;font-size:13px}
 </main>
 <script>
 const structures=[
- {id:'array',name:'Array',desc:'Data disimpan berurutan dalam kumpulan kotak. Setiap elemen memiliki indeks.',note:'Bayangkan loker bernomor. Kita bisa langsung menuju indeks tertentu.',data:['4','8','12','16','20']},
- {id:'list',name:'Linked List',desc:'Setiap node menyimpan nilai dan tautan ke node berikutnya.',note:'Seperti gerbong kereta: setiap gerbong terhubung ke gerbong setelahnya.',data:['4','8','12','16']},
- {id:'stack',name:'Stack',desc:'Menggunakan prinsip LIFO (Last In, First Out): yang terakhir masuk, pertama keluar.',note:'Seperti tumpukan piring. Piring paling atas diambil lebih dahulu.',data:['4','8','12']},
- {id:'queue',name:'Queue',desc:'Menggunakan prinsip FIFO (First In, First Out): yang pertama masuk, pertama keluar.',note:'Seperti antrean: orang yang datang lebih dulu dilayani lebih dulu.',data:['4','8','12']},
- {id:'tree',name:'Tree',desc:'Data tersusun bertingkat dari root (akar), parent, dan child.',note:'Seperti struktur folder komputer atau bagan keluarga.',data:['A','B','C','D','E','F','G']},
- {id:'graph',name:'Graph',desc:'Terdiri dari vertex (simpul) dan edge (hubungan). Simpul dapat saling terhubung.',note:'Seperti peta jalan: kota adalah simpul dan jalan adalah hubungan.',data:['A','B','C','D']}
+ {id:'array',name:'Array',desc:'Data disimpan berurutan dalam kumpulan kotak. Setiap elemen memiliki indeks.',note:'Array: elemen diperiksa satu per satu berdasarkan indeks.',data:['4','8','12','16','20']},
+ {id:'list',name:'Linked List',desc:'Setiap node menyimpan nilai dan tautan ke node berikutnya.',note:'Linked List: mulai dari head, lalu ikuti tautan ke node berikutnya.',data:['4','8','12','16']},
+ {id:'stack',name:'Stack',desc:'Menggunakan prinsip LIFO (Last In, First Out): yang terakhir masuk, pertama keluar.',note:'Stack: elemen paling atas (terakhir masuk) diakses lebih dahulu.',data:['4','8','12']},
+ {id:'queue',name:'Queue',desc:'Menggunakan prinsip FIFO (First In, First Out): yang pertama masuk, pertama keluar.',note:'Queue: antrean diproses dari bagian depan ke bagian belakang.',data:['4','8','12']},
+ {id:'tree',name:'Tree',desc:'Data tersusun bertingkat dari root (akar), parent, dan child.',note:'Tree: penelusuran dimulai dari root, lalu level demi level ke anaknya.',data:['A','B','C','D','E','F','G']},
+ {id:'graph',name:'Graph',desc:'Terdiri dari vertex (simpul) dan edge (hubungan). Simpul dapat saling terhubung.',note:'Graph: contoh penelusuran mengunjungi simpul satu per satu mengikuti hubungan.',data:['A','B','C','D']}
 ];
-let current=0, data=[];
+let current=0,data=[],isPlaying=false,runId=0;
 const $=id=>document.getElementById(id);
-function select(i){current=i;data=[...structures[i].data];renderTabs();render()}
-function renderTabs(){$('tabs').innerHTML=structures.map((s,i)=>'<button class="'+(i===current?'active':'')+'" data-i="'+i+'">'+s.name+'</button>').join('');document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i))}
+function select(i){if(isPlaying)return;current=i;data=[...structures[i].data];renderTabs();render()}
+function renderTabs(){$('tabs').innerHTML=structures.map((s,i)=>'<button class="'+(i===current?'active':'')+'" data-i="'+i+'" '+(isPlaying?'disabled':'')+'>'+s.name+'</button>').join('');document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i))}
 function node(v,hot=false,sub=''){return '<div class="node '+(hot?'hot':'')+'">'+v+(sub?'<small>'+sub+'</small>':'')+'</div>'}
 function render(){
  const s=structures[current];$('name').textContent=s.name;$('desc').textContent=s.desc;$('note').textContent=s.note;
  const id=s.id;let out='';
  if(id==='array')out=data.map((v,i)=>node(v,false,'indeks '+i)).join('');
- if(id==='list')out=data.map((v,i)=>node(v+' '+(i<data.length-1?'→':'∅'))).join('');
- if(id==='stack')out='<div class="stack stage">'+data.map((v,i)=>node(v,i===data.length-1,i===data.length-1?'TOP':'')).join('')+'</div>';
- if(id==='queue')out='<div class="queue">'+data.map((v,i)=>node(v,i===0,'')).join('')+'</div><div style="width:100%;text-align:center;color:#64748b">DEPAN ← antrean → BELAKANG</div>';
- if(id==='tree')out='<div class="tree"><div class="treelevel">'+node(data[0]||'∅',true,'ROOT')+'</div><div class="treelevel">'+data.slice(1,3).map(v=>node(v)).join('')+'</div><div class="treelevel">'+data.slice(3,7).map(v=>node(v)).join('')+'</div></div>';
- if(id==='graph')out='<div class="graph">'+data.map((v,i)=>node(v,i===0,'simpul')).join('<span style="font-size:22px;color:#64748b">↔</span>')+'</div><div style="width:100%;text-align:center;color:#64748b">Contoh hubungan antar simpul</div>';
+ if(id==='list')out=data.map((v,i)=>node(v+(i<data.length-1?' →':' → NULL'),false,i===0?'HEAD':'')).join('');
+ if(id==='stack')out=data.map((v,i)=>node(v,false,i===data.length-1?'TOP':'')).join('');
+ if(id==='queue')out='<div class="queue">'+data.map((v,i)=>node(v,false,i===0?'FRONT':i===data.length-1?'REAR':'')).join('')+'</div><div style="width:100%;text-align:center;color:#64748b">DEPAN (keluar) ← antrean ← BELAKANG (masuk)</div>';
+ if(id==='tree')out='<div class="tree"><div class="treelevel">'+node(data[0]||'∅',false,'ROOT')+'</div><div class="treelevel">'+data.slice(1,3).map(v=>node(v)).join('')+'</div><div class="treelevel">'+data.slice(3,7).map(v=>node(v)).join('')+'</div></div>';
+ if(id==='graph')out='<div class="graph">'+data.map(v=>node(v)).join('<span style="font-size:22px;color:#64748b">↔</span>')+'</div><div style="width:100%;text-align:center;color:#64748b">Contoh hubungan antar simpul</div>';
  $('stage').className='stage '+(id==='stack'?'stack':'');$('stage').innerHTML=out||'<span class="muted">Belum ada data</span>';
- $('remove').disabled=!data.length;
+ $('remove').disabled=!data.length||isPlaying;$('add').disabled=isPlaying;$('reset').disabled=isPlaying;$('play').disabled=!data.length||isPlaying;
+}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function playAnimation(){
+ if(isPlaying||!data.length)return;
+ isPlaying=true;const thisRun=++runId;renderTabs();render();
+ const id=structures[current].id;
+ let nodes=[...$('stage').querySelectorAll('.node')];
+ // Stack ditampilkan terbalik secara visual; TOP adalah elemen terakhir dalam data.
+ if(id==='stack')nodes.reverse();
+ const explanations={
+  array:'Array: indeks disorot berurutan dari 0 hingga elemen terakhir.',
+  list:'Linked List: penelusuran berjalan dari HEAD mengikuti setiap tautan.',
+  stack:'Stack: penelusuran dimulai dari TOP, yaitu elemen yang terakhir masuk.',
+  queue:'Queue: penelusuran dimulai dari FRONT, yaitu elemen yang pertama masuk.',
+  tree:'Tree: penelusuran dilakukan dari ROOT, kemudian ke anak-anak per level.',
+  graph:'Graph: contoh penelusuran mengunjungi setiap simpul secara berurutan.'
+ };
+ $('note').textContent=explanations[id];
+ for(let i=0;i<nodes.length;i++){
+  if(thisRun!==runId)break;
+  nodes[i].classList.add('hot');
+  $('note').textContent=explanations[id]+' Sedang mengunjungi: '+(nodes[i].childNodes[0]?.textContent||'simpul')+'.';
+  await wait(650);
+  nodes[i].classList.remove('hot');nodes[i].classList.add('done');
+  await wait(180);
+ }
+ await wait(350);
+ if(thisRun===runId){
+  isPlaying=false;renderTabs();render();
+  $('note').textContent=explanations[id]+' Selesai! Semua elemen telah dikunjungi.';
+ }
 }
 $('add').onclick=()=>{const v=$('value').value.trim();if(!v)return;if(data.length>=12)return alert('Maksimal 12 data untuk demo.');data.push(v);render()};
-$('remove').onclick=()=>{if(!data.length)return;const id=structures[current].id;if(id==='queue')data.shift();else data.pop();render()};
+$('remove').onclick=()=>{if(!data.length)return;const id=structures[current].id;if(id==='queue')data.shift();else if(id==='stack')data.pop();else data.pop();render()};
 $('reset').onclick=()=>{data=[...structures[current].data];render()};
-$('play').onclick=()=>{const id=structures[current].id;const msg={array:'Array: setiap elemen dapat diakses melalui indeks.',list:'Linked List: ikuti tautan dari satu node ke node berikutnya.',stack:'Stack: elemen paling atas akan keluar lebih dahulu.',queue:'Queue: elemen paling depan akan keluar lebih dahulu.',tree:'Tree: mulai dari root, lalu telusuri child.',graph:'Graph: telusuri simpul dan hubungan antar simpul.'};$('note').textContent=msg[id]+' '+structures[current].note;const first=$('stage').querySelector('.node');if(first){first.classList.add('hot');setTimeout(()=>first.classList.remove('hot'),900)}};
+$('play').onclick=playAnimation;
 select(0);
 </script></body></html>
