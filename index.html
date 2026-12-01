@@ -95,7 +95,56 @@ footer{color:#8296b7;margin:28px 0 8px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style></style>
-</head>
+<style>
+/* WARM LIGHT BROWN PALETTE */
+:root{color-scheme:light}
+body{
+ color:#49382b;
+ background:
+ radial-gradient(ellipse at 12% 0%,#ead8bd 0,transparent 38%),
+ radial-gradient(ellipse at 92% 12%,#f0e2cf 0,transparent 34%),
+ linear-gradient(145deg,#f8f1e7,#efe2d0 58%,#e8d7c0);
+}
+header{
+ background:linear-gradient(115deg,#9b7959ed,#806044eb 58%,#b08b68eb);
+ border-color:#ffffff70;
+ box-shadow:0 24px 60px #73583b24;
+}
+header:before{color:#f8e7cf}
+header:after{color:#fff2}
+header h1{color:#fffaf3}
+header .muted{color:#f5e8d7}
+.muted{color:#8a745e}
+.tabs{background:#fffaf2b8;border-color:#d8c4aa;box-shadow:0 8px 24px #7a5a3810}
+button,select{background:#e8d8c4;color:#594431;border-color:#d4bea2}
+button:hover:not(:disabled){background:#d9c3a7;border-color:#a98661}
+button.active,button.primary{background:linear-gradient(135deg,#9b7959,#76563b);border-color:#b08b68;color:#fffaf3;box-shadow:0 8px 20px #80604435}
+.panel{background:linear-gradient(145deg,#fffdf9f5,#f8f0e5f5);border-color:#e1d1bc;box-shadow:0 18px 45px #74583b18}
+h2,h3{color:#594431}
+.description{color:#78634e}
+.why{background:linear-gradient(110deg,#f2e4d2,#ead8c0);border-color:#d6bd9e;color:#604a35}
+.why strong{color:#805d3e}
+input{background:#fffaf3;color:#49382b;border-color:#cdb89c}
+input:focus,select:focus{border-color:#a47d56;box-shadow:0 0 0 3px #a47d5622}
+input::placeholder{color:#a28d75}
+.stage{background:radial-gradient(ellipse at center,#f4e7d5,#eee0cd);border-color:#cbb393}
+.node{background:linear-gradient(145deg,#d9bd9b,#c7a783);border-color:#a9845e;color:#49382b;box-shadow:0 9px 20px #70533420}
+.node small{color:#70583e}
+.node.hot{background:linear-gradient(145deg,#f4d58f,#e8bd69);border-color:#c38a35;box-shadow:0 0 24px #d49a3c55}
+.node.done{background:linear-gradient(145deg,#c4d3b5,#a9bf91);border-color:#79956a}
+.note{background:#f0e5d6;border-color:#d9c4a8;color:#65503a}
+.op-select{background:#f7efe4;border-color:#e0cfb8}
+.op-select label{color:#594431}
+.op-card{background:linear-gradient(110deg,#f1e3d1,#e8d5bd);border-color:#d5bd9e;color:#604a35}
+.tag{background:#e6d3bb;color:#6b4c2e;border-color:#c7a783}
+.table-wrap{border-color:#e2d3bf}
+table{color:#594431}
+th,td{border-bottom-color:#e9dece}
+th{background:#eadbc8;color:#715338}
+td{color:#705c47}
+footer{color:#907b64}
+@media(max-width:650px){.tabs{background:#fffaf2d9}}
+</style></head>
 <body><main class="wrap">
 <header><h1>Belajar Struktur Data</h1><div class="muted">Kenali Array, Linked List, Stack, Queue, Tree, dan Graph melalui penjelasan dan animasi sederhana.</div></header>
 <nav class="tabs" id="tabs" aria-label="Menu struktur data"></nav>
