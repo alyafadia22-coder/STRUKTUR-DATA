@@ -164,7 +164,13 @@ footer{color:#907b64}
 <select id="operation"><option value="add">ADD — menambahkan data</option><option value="delete">DELETE — menghapus data</option><option value="insert">INSERT — menyisipkan data</option><option value="search">SEARCH — mencari data</option></select>
 </div>
 <div class="op-card" id="autoSuggestion" aria-live="polite"></div>
-<div id="operationIntro" class="note"></div>
+<div id="operationIntro" class="note"></div><div class="op-card" style="margin-top:16px">
+<strong>Simulasi operasi secara visual</strong>
+<p class="muted" style="margin:6px 0 12px">Tekan tombol animasi untuk melihat bagaimana data diproses pada struktur yang dipilih.</p>
+<div class="controls" style="margin:10px 0"><button class="primary" id="playCompare">▶ Jalankan animasi</button><button id="resetCompare">↻ Ulangi</button></div>
+<div class="stage" id="compareStage" aria-live="polite"></div>
+<div class="note" id="compareStep">Pilih struktur data dan operasi, lalu jalankan animasi.</div>
+</div>
 <div class="table-wrap"><table><thead><tr><th>Struktur Data</th><th>Perkiraan waktu</th><th>Bagaimana operasinya?</th></tr></thead><tbody id="comparisonRows"></tbody></table></div>
 <div class="note"><strong>Arti notasi waktu:</strong> O(1) berarti waktu relatif tetap; O(n) berarti pekerjaan bertambah seiring jumlah data; O(log n) biasanya lebih efisien untuk data terurut/berbentuk pohon seimbang; O(V+E) mempertimbangkan jumlah simpul (V) dan hubungan (E).</div>
 <div class="note"><strong>Catatan penting:</strong> Angka kompleksitas adalah gambaran umum, bukan waktu detik yang pasti. Hasil dapat berubah tergantung implementasi dan posisi data. Untuk Tree, O(log n) berlaku pada Binary Search Tree yang seimbang; Tree biasa tidak otomatis memiliki kecepatan tersebut. Untuk Graph, contoh mengasumsikan adjacency list.</div>
@@ -248,6 +254,39 @@ function renderComparison(){
  $('operationIntro').textContent=item.intro+(row?' Untuk '+displayName+': '+row[2]:'');
  $('comparisonRows').innerHTML=item.rows.map(r=>'<tr><th>'+r[0]+'</th><td><span class="tag">'+r[1]+'</span></td><td>'+r[2]+'</td></tr>').join('');
 }
+let compareBusy=false,compareTimer=0;
+const compareBase={array:['4','8','12','16'],list:['4','8','12','16'],stack:['4','8','12'],queue:['4','8','12'],tree:['8','4','12','2','6'],graph:['A','B','C','D']};
+function compareValues(){return [...compareBase[$('compareStructure').value]]}
+function paintCompare(values,hot=-1,done=[]){
+ const type=$('compareStructure').value;
+ let labels=values.map((v,i)=>'<div class="node '+(i===hot?'hot':done.includes(i)?'done':'')+'">'+v+(type==='array'?'<small>indeks '+i+'</small>':'')+(type==='stack'&&i===values.length-1?'<small>TOP</small>':'')+(type==='queue'&&i===0?'<small>FRONT</small>':'')+'</div>');
+ $('compareStage').className='stage '+(type==='stack'?'stack':'');
+ $('compareStage').innerHTML=labels.join(type==='list'?' <span class="muted">→</span> ':'')||'<span class="muted">Tidak ada data</span>';
+}
+function resetCompare(){compareTimer++;compareBusy=false;paintCompare(compareValues());$('compareStep').textContent='Data awal siap. Tekan “Jalankan animasi” untuk melihat proses.';$('playCompare').disabled=false}
+async function runCompare(){
+ if(compareBusy)return;
+ const type=$('compareStructure').value,op=$('operation').value,values=compareValues(),target='12';
+ if(op==='insert'&&(type==='stack'||type==='queue'))return;
+ compareBusy=true;$('playCompare').disabled=true;const token=++compareTimer;
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ let focus=op==='search'?values.indexOf(target):op==='delete'?(type==='queue'?0:values.length-1):op==='insert'?Math.min(1,values.length):values.length;
+ if(op==='search'&&focus<0)focus=0;
+ $('compareStep').textContent=op==='search'?'Mencari nilai '+target+' dengan memeriksa elemen satu per satu.':op==='insert'?'Menentukan posisi untuk menyisipkan data baru.':op==='delete'?'Menentukan elemen yang akan dihapus.':'Menyiapkan tempat untuk data baru.';
+ paintCompare(values);
+ for(let i=0;i<values.length;i++){
+  if(token!==compareTimer)return;
+  paintCompare(values,i);$('compareStep').textContent='Langkah '+(i+1)+': memeriksa simpul/data '+values[i]+'.';
+  await pause(450);
+  if(op==='search'&&values[i]===target)break;
+ }
+ if(token!==compareTimer)return;
+ if(op==='add'){values.push('BARU');paintCompare(values,values.length-1);$('compareStep').textContent='Data BARU ditambahkan pada bagian akhir / posisi masuk struktur.'}
+ else if(op==='insert'){values.splice(focus,0,'BARU');paintCompare(values,focus);$('compareStep').textContent='Data BARU disisipkan pada posisi yang ditentukan. Pada Linked List, tautan node diubah.'}
+ else if(op==='delete'){const removed=values.splice(type==='queue'?0:values.length-1,1)[0];paintCompare(values);$('compareStep').textContent='Data '+removed+' dihapus. '+(type==='stack'?'Stack menghapus dari TOP.':type==='queue'?'Queue menghapus dari FRONT.':'Elemen pada posisi terpilih dihapus.')}
+ else {paintCompare(values,focus,[focus]);$('compareStep').textContent=values[focus]===target?'Nilai '+target+' ditemukan!':'Pencarian selesai; nilai yang dicari tidak ditemukan.'}
+ await pause(300);if(token===compareTimer){compareBusy=false;$('playCompare').disabled=false}
+}
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function playAnimation(){
  if(isPlaying||!data.length)return;isPlaying=true;const thisRun=++runId;renderTabs();render();
@@ -257,9 +296,9 @@ async function playAnimation(){
  for(let i=0;i<nodes.length;i++){if(thisRun!==runId)break;nodes[i].classList.add('hot');$('note').textContent=explanations[id]+' Sedang mengunjungi: '+(nodes[i].childNodes[0]?.textContent||'simpul')+'.';await wait(550);nodes[i].classList.remove('hot');nodes[i].classList.add('done');await wait(160)}
  if(thisRun===runId){isPlaying=false;renderTabs();render();$('note').textContent=explanations[id]+' Selesai! Semua elemen telah dikunjungi.'}
 }
-$('compareStructure').onchange=()=>{const structure=$('compareStructure').value;$('operation').value=recommendedOperation[structure];renderComparison()};$('add').onclick=()=>{const v=$('value').value.trim();if(!v)return;if(data.length>=12)return alert('Maksimal 12 data untuk demo.');data.push(v);render()};
+$('compareStructure').onchange=()=>{const structure=$('compareStructure').value;$('operation').value=recommendedOperation[structure];renderComparison();resetCompare()};$('add').onclick=()=>{const v=$('value').value.trim();if(!v)return;if(data.length>=12)return alert('Maksimal 12 data untuk demo.');data.push(v);render()};
 $('remove').onclick=()=>{if(!data.length)return;const id=structures[current].id;if(id==='queue')data.shift();else if(id==='stack')data.pop();else data.pop();render()};
 $('reset').onclick=()=>{data=[...structures[current].data];render()};
-$('play').onclick=playAnimation;$('operation').onchange=renderComparison;
-select(0);renderComparison();
+$('play').onclick=playAnimation;$('operation').onchange=()=>{renderComparison();resetCompare()};$('playCompare').onclick=runCompare;$('resetCompare').onclick=resetCompare;
+select(0);renderComparison();resetCompare();
 </script></body></html>
