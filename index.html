@@ -172,6 +172,27 @@ footer{color:#907b64}
 <div class="note" id="compareStep">Pilih struktur data dan operasi, lalu jalankan animasi.</div>
 </div>
 <div class="table-wrap"><table><thead><tr><th>Struktur Data</th><th>Perkiraan waktu</th><th>Bagaimana operasinya?</th></tr></thead><tbody id="comparisonRows"></tbody></table></div>
+
+<div class="op-card" id="timeCompare" style="margin-top:18px">
+ <strong>Animasi komparasi waktu terhadap jumlah data</strong>
+ <p style="margin:7px 0 12px">Lihat bagaimana perkiraan waktu kerja keenam struktur data berubah saat jumlah data bertambah.</p>
+ <div class="op-select">
+  <label for="timeOperation"><strong>Operasi:</strong></label>
+  <select id="timeOperation">
+   <option value="search">SEARCH — mencari data</option><option value="add">ADD — menambahkan data</option><option value="delete">DELETE — menghapus data</option><option value="insert">INSERT — menyisipkan data</option>
+  </select>
+  <button class="primary" id="playTime">▶ Putar animasi</button><button id="resetTime">↻ Ulangi</button>
+ </div>
+ <div class="stage" style="display:block;min-height:0;padding:12px">
+  <div id="timeStatus" style="font-weight:700;text-align:center;margin:4px 0 8px">Jumlah data: 100</div>
+  <svg id="timeChart" viewBox="0 0 760 330" role="img" aria-label="Grafik estimasi waktu kerja enam struktur data" style="width:100%;height:auto;overflow:visible">
+   <g id="timeGrid"></g><g id="timeLines"></g><g id="timeDots"></g><g id="timeLabels"></g>
+  </svg>
+ </div>
+ <div id="timeLegend" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"></div>
+ <div class="note" id="timeExplanation">Pilih operasi lalu tekan Putar animasi untuk melihat garis bergerak seiring bertambahnya jumlah data.</div>
+ <p class="muted" style="font-size:12px;margin:10px 0 0">Catatan: grafik ini merupakan simulasi estimasi berdasarkan kompleksitas algoritma (Big-O), bukan hasil pengukuran milidetik dari komputer. Bentuk kurva disederhanakan agar perbedaan pertumbuhan mudah dipahami. Kinerja nyata dipengaruhi implementasi dan perangkat.</p>
+</div>
 <div class="note"><strong>Arti notasi waktu:</strong> O(1) berarti waktu relatif tetap; O(n) berarti pekerjaan bertambah seiring jumlah data; O(log n) biasanya lebih efisien untuk data terurut/berbentuk pohon seimbang; O(V+E) mempertimbangkan jumlah simpul (V) dan hubungan (E).</div>
 <div class="note"><strong>Catatan penting:</strong> Angka kompleksitas adalah gambaran umum, bukan waktu detik yang pasti. Hasil dapat berubah tergantung implementasi dan posisi data. Untuk Tree, O(log n) berlaku pada Binary Search Tree yang seimbang; Tree biasa tidak otomatis memiliki kecepatan tersebut. Untuk Graph, contoh mengasumsikan adjacency list.</div>
 </section>
@@ -287,6 +308,52 @@ async function runCompare(){
  else {paintCompare(values,focus,[focus]);$('compareStep').textContent=values[focus]===target?'Nilai '+target+' ditemukan!':'Pencarian selesai; nilai yang dicari tidak ditemukan.'}
  await pause(300);if(token===compareTimer){compareBusy=false;$('playCompare').disabled=false}
 }
+
+const timeStructures=['Array','Linked List','Stack','Queue','Tree','Graph'];
+const timeColors=['#8b6748','#b18459','#6f8c58','#bd8b45','#806b9b','#548b91'];
+const timeSizes=[100,500,1000,2500,5000,10000];
+let timeFrame=0,timeBusy=false,timeToken=0;
+function timeModel(op,n,id){
+ const log=Math.log2(n+1);
+ if(op==='search')return [n,n,n,n,log*5,n*1.7][id];
+ if(op==='add')return [1,1,1,1,log*5,1][id];
+ if(op==='delete')return [n,n,1,1,log*6,n*1.5][id];
+ if(op==='insert')return [n,1,null,null,log*5,1][id];
+ return 0;
+}
+function timeY(v,max){return 275-(v/max)*225}
+function drawTime(frame){
+ const op=$('timeOperation').value, n=timeSizes[frame], maxN=timeSizes[timeSizes.length-1];
+ const active=timeStructures.map((name,i)=>({name,i,v:timeModel(op,n,i)})).filter(x=>x.v!==null);
+ const allMax=Math.max(...timeStructures.map((_,i)=>timeModel(op,maxN,i)||0),1);
+ const max=allMax*1.12, x0=65,x1=725,y0=275;
+ let grid='';
+ for(let k=0;k<=4;k++){let y=275-k*56.25;grid+='<line x1="60" y1="'+y+'" x2="730" y2="'+y+'" stroke="#bba88f" stroke-opacity=".35"/><text x="52" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#806b55">'+(max*k/4).toFixed(0)+'</text>'}
+ grid+='<text x="390" y="319" text-anchor="middle" font-size="12" fill="#806b55">Jumlah data (n)</text><text x="13" y="155" transform="rotate(-90 13 155)" text-anchor="middle" font-size="12" fill="#806b55">Estimasi unit kerja</text>';
+ $('timeGrid').innerHTML=grid;
+ const xs=timeSizes.map((_,i)=>x0+i*(x1-x0)/(timeSizes.length-1));
+ let lines='',dots='',labels='';
+ timeStructures.forEach((name,i)=>{
+  const v=timeModel(op,n,i);if(v===null)return;
+  const pts=timeSizes.slice(0,frame+1).map((size,j)=>xs[j]+','+timeY(timeModel(op,size,i),max)).join(' ');
+  lines+='<polyline points="'+pts+'" fill="none" stroke="'+timeColors[i]+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  dots+='<circle cx="'+xs[frame]+'" cy="'+timeY(v,max)+'" r="5.5" fill="'+timeColors[i]+'" stroke="#fffaf3" stroke-width="2"/>';
+ });
+ xs.forEach((x,i)=>{labels+='<text x="'+x+'" y="294" text-anchor="middle" font-size="11" fill="#806b55">'+timeSizes[i].toLocaleString('id-ID')+'</text>'});
+ $('timeLines').innerHTML=lines;$('timeDots').innerHTML=dots;$('timeLabels').innerHTML=labels;
+ $('timeStatus').textContent='Jumlah data: '+n.toLocaleString('id-ID');
+ $('timeLegend').innerHTML=timeStructures.map((name,i)=>'<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#705c47"><span style="width:12px;height:12px;border-radius:50%;background:'+timeColors[i]+'"></span>'+name+(timeModel(op,n,i)===null?' (tidak berlaku)':'')+'</span>').join('');
+ const labelsOp={search:'pencarian',add:'penambahan',delete:'penghapusan',insert:'penyisipan'};
+ $('timeExplanation').textContent='Pada '+n.toLocaleString('id-ID')+' data, grafik memperlihatkan estimasi pertumbuhan kerja untuk operasi '+labelsOp[op]+'. Garis yang lebih landai menunjukkan pertumbuhan jumlah langkah yang lebih lambat.';
+}
+async function playTime(){
+ if(timeBusy)return;timeBusy=true;const token=++timeToken;$('playTime').disabled=true;
+ for(let i=0;i<timeSizes.length;i++){if(token!==timeToken)break;timeFrame=i;drawTime(i);await new Promise(r=>setTimeout(r,850))}
+ if(token===timeToken){timeBusy=false;$('playTime').disabled=false}
+}
+function resetTime(){timeToken++;timeBusy=false;timeFrame=0;$('playTime').disabled=false;drawTime(0)}
+$('timeOperation').onchange=resetTime;$('playTime').onclick=playTime;$('resetTime').onclick=resetTime;
+
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function playAnimation(){
  if(isPlaying||!data.length)return;isPlaying=true;const thisRun=++runId;renderTabs();render();
@@ -300,5 +367,5 @@ $('compareStructure').onchange=()=>{const structure=$('compareStructure').value;
 $('remove').onclick=()=>{if(!data.length)return;const id=structures[current].id;if(id==='queue')data.shift();else if(id==='stack')data.pop();else data.pop();render()};
 $('reset').onclick=()=>{data=[...structures[current].data];render()};
 $('play').onclick=playAnimation;$('operation').onchange=()=>{renderComparison();resetCompare()};$('playCompare').onclick=runCompare;$('resetCompare').onclick=resetCompare;
-select(0);renderComparison();resetCompare();
+select(0);renderComparison();resetCompare();resetTime();
 </script></body></html>
