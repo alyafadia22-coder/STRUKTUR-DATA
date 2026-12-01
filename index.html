@@ -45,8 +45,13 @@ footer{text-align:center;margin:22px;color:#64748b;font-size:13px}
 <section class="panel hidden" id="comparePanel">
 <h2>Komparasi Operasi Struktur Data</h2>
 <p class="muted description">Bandingkan cara kerja Add, Delete, Insert, dan Search pada enam struktur data. Pilih operasi untuk melihat fokus dan karakteristiknya.</p>
-<div class="op-select"><label for="operation"><strong>Pilih operasi:</strong></label>
-<select id="operation"><option value="add">ADD — menambahkan data</option><option value="delete">DELETE — menghapus data</option><option value="insert">INSERT — menyisipkan data</option><option value="search">SEARCH — mencari data</option></select></div>
+<div class="op-select">
+<label for="compareStructure"><strong>Pilih struktur data:</strong></label>
+<select id="compareStructure"><option value="array">Array</option><option value="list">Linked List</option><option value="stack">Stack</option><option value="queue">Queue</option><option value="tree">Tree</option><option value="graph">Graph</option></select>
+<label for="operation"><strong>Pilih operasi:</strong></label>
+<select id="operation"><option value="add">ADD — menambahkan data</option><option value="delete">DELETE — menghapus data</option><option value="insert">INSERT — menyisipkan data</option><option value="search">SEARCH — mencari data</option></select>
+</div>
+<div class="op-card" id="autoSuggestion" aria-live="polite"></div>
 <div id="operationIntro" class="note"></div>
 <div class="table-wrap"><table><thead><tr><th>Struktur Data</th><th>Perkiraan waktu</th><th>Bagaimana operasinya?</th></tr></thead><tbody id="comparisonRows"></tbody></table></div>
 <div class="note"><strong>Arti notasi waktu:</strong> O(1) berarti waktu relatif tetap; O(n) berarti pekerjaan bertambah seiring jumlah data; O(log n) biasanya lebih efisien untuk data terurut/berbentuk pohon seimbang; O(V+E) mempertimbangkan jumlah simpul (V) dan hubungan (E).</div>
@@ -111,7 +116,26 @@ function render(){
  $('stage').className='stage '+(id==='stack'?'stack':'');$('stage').innerHTML=out||'<span class="muted">Belum ada data</span>';
  $('remove').disabled=!data.length||isPlaying;$('add').disabled=isPlaying;$('reset').disabled=isPlaying;$('play').disabled=!data.length||isPlaying;
 }
-function renderComparison(){const op=$('operation').value;const item=comparison[op];$('operationIntro').textContent=item.intro;$('comparisonRows').innerHTML=item.rows.map(r=>'<tr><th>'+r[0]+'</th><td><span class="tag">'+r[1]+'</span></td><td>'+r[2]+'</td></tr>').join('')}
+const operationLabels={add:'ADD (menambahkan data)',delete:'DELETE (menghapus data)',insert:'INSERT (menyisipkan data)',search:'SEARCH (mencari data)'};
+const recommendedOperation={array:'insert',list:'insert',stack:'add',queue:'add',tree:'insert',graph:'add'};
+const operationAvailability={
+ array:['add','delete','insert','search'],list:['add','delete','insert','search'],
+ stack:['add','delete','search'],queue:['add','delete','search'],
+ tree:['add','delete','insert','search'],graph:['add','delete','insert','search']
+};
+function renderComparison(){
+ const structure=$('compareStructure').value,op=$('operation').value;
+ const available=operationAvailability[structure];
+ $('operation').querySelectorAll('option').forEach(option=>{option.disabled=!available.includes(option.value)});
+ if(!available.includes(op))$('operation').value=recommendedOperation[structure];
+ const chosen=$('operation').value,item=comparison[chosen];
+ const row=item.rows.find(r=>r[0].toLowerCase().replace(' ','')===structure.replace('list','linkedlist'));
+ const displayName=structures.find(s=>s.id===structure).name;
+ const recommendation=recommendedOperation[structure];
+ $('autoSuggestion').innerHTML='<strong>Pemilihan otomatis untuk '+displayName+'</strong><p style="margin:7px 0 0">Operasi yang paling umum digunakan: <span class="tag">'+operationLabels[recommendation]+'</span>. '+(available.length===3?'INSERT tidak tersedia sebagai operasi langsung pada struktur ini.':'Kamu tetap bisa mengganti operasi melalui pilihan di atas.')+'</p>';
+ $('operationIntro').textContent=item.intro+(row?' Untuk '+displayName+': '+row[2]:'');
+ $('comparisonRows').innerHTML=item.rows.map(r=>'<tr><th>'+r[0]+'</th><td><span class="tag">'+r[1]+'</span></td><td>'+r[2]+'</td></tr>').join('');
+}
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function playAnimation(){
  if(isPlaying||!data.length)return;isPlaying=true;const thisRun=++runId;renderTabs();render();
@@ -121,7 +145,7 @@ async function playAnimation(){
  for(let i=0;i<nodes.length;i++){if(thisRun!==runId)break;nodes[i].classList.add('hot');$('note').textContent=explanations[id]+' Sedang mengunjungi: '+(nodes[i].childNodes[0]?.textContent||'simpul')+'.';await wait(550);nodes[i].classList.remove('hot');nodes[i].classList.add('done');await wait(160)}
  if(thisRun===runId){isPlaying=false;renderTabs();render();$('note').textContent=explanations[id]+' Selesai! Semua elemen telah dikunjungi.'}
 }
-$('add').onclick=()=>{const v=$('value').value.trim();if(!v)return;if(data.length>=12)return alert('Maksimal 12 data untuk demo.');data.push(v);render()};
+$('compareStructure').onchange=()=>{const structure=$('compareStructure').value;$('operation').value=recommendedOperation[structure];renderComparison()};$('add').onclick=()=>{const v=$('value').value.trim();if(!v)return;if(data.length>=12)return alert('Maksimal 12 data untuk demo.');data.push(v);render()};
 $('remove').onclick=()=>{if(!data.length)return;const id=structures[current].id;if(id==='queue')data.shift();else if(id==='stack')data.pop();else data.pop();render()};
 $('reset').onclick=()=>{data=[...structures[current].data];render()};
 $('play').onclick=playAnimation;$('operation').onchange=renderComparison;
