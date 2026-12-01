@@ -97,7 +97,7 @@ let current=0,data=[],isPlaying=false,runId=0;
 const $=id=>document.getElementById(id);
 function select(i){if(isPlaying)return;current=i;data=[...structures[i].data];$('structurePanel').classList.remove('hidden');$('comparePanel').classList.add('hidden');renderTabs();render()}
 function showComparison(){if(isPlaying)return;$('structurePanel').classList.add('hidden');$('comparePanel').classList.remove('hidden');renderTabs();renderComparison()}
-function renderTabs(){$('tabs').innerHTML=structures.map((s,i)=>'<button class="'+(i===current&&!$('comparePanel').classList.contains('hidden')?'':'')+'" data-i="'+i+'">'+s.name+'</button>').join('')+'<button class="'+(!$('comparePanel').classList.contains('hidden')?'active':'')+'" id="compareTab">Komparasi</button>';document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));$('compareTab').onclick=showComparison}
+function renderTabs(){$('tabs').innerHTML=structures.map((s,i)=>'<button class="'+(i===current&&$('comparePanel').classList.contains('hidden')?'active':'')+'" data-i="'+i+'">'+s.name+'</button>').join('')+'<button class="'+(!$('comparePanel').classList.contains('hidden')?'active':'')+'" id="compareTab">Komparasi</button>';document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));$('compareTab').onclick=showComparison}
 function node(v,sub=''){return '<div class="node">'+v+(sub?'<small>'+sub+'</small>':'')+'</div>'}
 function render(){
  const s=structures[current];$('name').textContent=s.name;$('desc').textContent=s.desc;$('why').textContent=s.why;$('note').textContent=s.note;
