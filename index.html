@@ -190,6 +190,7 @@ footer{color:#907b64}
   </svg>
  </div>
  <div id="timeLegend" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"></div>
+ <div id="timeCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-top:14px"></div>
  <div class="note" id="timeExplanation">Pilih operasi lalu tekan Putar animasi untuk melihat garis bergerak seiring bertambahnya jumlah data.</div>
  <p class="muted" style="font-size:12px;margin:10px 0 0">Catatan: grafik ini merupakan simulasi estimasi berdasarkan kompleksitas algoritma (Big-O), bukan hasil pengukuran milidetik dari komputer. Bentuk kurva disederhanakan agar perbedaan pertumbuhan mudah dipahami. Kinerja nyata dipengaruhi implementasi dan perangkat.</p>
 </div>
@@ -322,11 +323,19 @@ function timeModel(op,n,id){
  return 0;
 }
 function timeY(v,max){return 275-(v/max)*225}
+function timeComplexity(op,id){
+ const map={
+  search:['O(n)','O(n)','O(n)','O(n)','O(log n)*','O(V + E)'],
+  add:['O(1) amort.','O(1)**','O(1)','O(1)','O(log n)*','O(1)***'],
+  delete:['O(n)','O(n) / O(1)**','O(1)','O(1)','O(log n)*','O(V + E)***'],
+  insert:['O(n)','O(1)**','Tidak langsung','Tidak langsung','O(log n)*','O(1)***']
+ };
+ return map[op][id];
+}
 function drawTime(frame){
  const op=$('timeOperation').value, n=timeSizes[frame], maxN=timeSizes[timeSizes.length-1];
- const active=timeStructures.map((name,i)=>({name,i,v:timeModel(op,n,i)})).filter(x=>x.v!==null);
- const allMax=Math.max(...timeStructures.map((_,i)=>timeModel(op,maxN,i)||0),1);
- const max=allMax*1.12, x0=65,x1=725,y0=275;
+ const max=Math.max(...timeStructures.map((_,i)=>timeModel(op,maxN,i)||0),1)*1.12;
+ const x0=65,x1=725;
  let grid='';
  for(let k=0;k<=4;k++){let y=275-k*56.25;grid+='<line x1="60" y1="'+y+'" x2="730" y2="'+y+'" stroke="#bba88f" stroke-opacity=".35"/><text x="52" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#806b55">'+(max*k/4).toFixed(0)+'</text>'}
  grid+='<text x="390" y="319" text-anchor="middle" font-size="12" fill="#806b55">Jumlah data (n)</text><text x="13" y="155" transform="rotate(-90 13 155)" text-anchor="middle" font-size="12" fill="#806b55">Estimasi unit kerja</text>';
@@ -342,9 +351,22 @@ function drawTime(frame){
  xs.forEach((x,i)=>{labels+='<text x="'+x+'" y="294" text-anchor="middle" font-size="11" fill="#806b55">'+timeSizes[i].toLocaleString('id-ID')+'</text>'});
  $('timeLines').innerHTML=lines;$('timeDots').innerHTML=dots;$('timeLabels').innerHTML=labels;
  $('timeStatus').textContent='Jumlah data: '+n.toLocaleString('id-ID');
- $('timeLegend').innerHTML=timeStructures.map((name,i)=>'<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#705c47"><span style="width:12px;height:12px;border-radius:50%;background:'+timeColors[i]+'"></span>'+name+(timeModel(op,n,i)===null?' (tidak berlaku)':'')+'</span>').join('');
+ $('timeLegend').innerHTML=timeStructures.map((name,i)=>'<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#705c47"><span style="width:12px;height:12px;border-radius:50%;background:'+timeColors[i]+'"></span>'+name+'</span>').join('');
  const labelsOp={search:'pencarian',add:'penambahan',delete:'penghapusan',insert:'penyisipan'};
- $('timeExplanation').textContent='Pada '+n.toLocaleString('id-ID')+' data, grafik memperlihatkan estimasi pertumbuhan kerja untuk operasi '+labelsOp[op]+'. Garis yang lebih landai menunjukkan pertumbuhan jumlah langkah yang lebih lambat.';
+ $('timeExplanation').textContent='Pada '+n.toLocaleString('id-ID')+' data, berikut perbandingan enam struktur untuk operasi '+labelsOp[op]+'. Grafik utama memakai skala yang sama; kartu di bawah menampilkan kurva masing-masing agar garis yang bertumpuk tetap dapat dibandingkan.';
+ $('timeCards').innerHTML=timeStructures.map((name,i)=>{
+  const value=timeModel(op,n,i), complexity=timeComplexity(op,i);
+  const unavailable=value===null;
+  const samples=timeSizes.slice(0,frame+1).map(size=>timeModel(op,size,i));
+  const valid=samples.filter(v=>v!==null);
+  const peak=Math.max(...timeSizes.map(size=>timeModel(op,size,i)??0),1);
+  const points=valid.map((v,j)=>(8+j*32)+','+(42-(v/peak)*32)).join(' ');
+  const spark=unavailable
+   ? '<text x="75" y="29" text-anchor="middle" font-size="10" fill="#806b55">Tidak didukung langsung</text>'
+   : '<polyline points="'+points+'" fill="none" stroke="'+timeColors[i]+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+(8+(valid.length-1)*32)+'" cy="'+(42-(valid[valid.length-1]/peak)*32)+'" r="3.5" fill="'+timeColors[i]+'"/>';
+  const shown=unavailable?'—':value.toLocaleString('id-ID')+' unit';
+  return '<div style="background:#f7efe4;border:1px solid #e0cfb8;border-radius:12px;padding:11px;color:#594431;min-width:0"><div style="display:flex;align-items:center;gap:7px;font-weight:750"><span style="width:10px;height:10px;border-radius:50%;background:'+timeColors[i]+'"></span>'+name+'</div><svg viewBox="0 0 160 50" style="width:100%;height:52px;margin:5px 0" aria-label="Kurva '+name+'">'+spark+'</svg><div style="font-size:12px;color:#806b55">Perkiraan: <strong style="color:#594431">'+shown+'</strong></div><div style="font-size:12px;margin-top:3px"><span style="background:#eadbc8;border-radius:6px;padding:3px 6px">'+complexity+'</span></div></div>';
+ }).join('');
 }
 async function playTime(){
  if(timeBusy)return;timeBusy=true;const token=++timeToken;$('playTime').disabled=true;
